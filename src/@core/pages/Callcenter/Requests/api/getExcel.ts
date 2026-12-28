@@ -7,7 +7,7 @@ export const getcallcenterforExcel = async (columns: any, data: any) => {
     const exceptions = ["mfy", "gender", "applicant_birthday"];
     const headers = columns
       .filter(
-        (col: any) => col.title !== "" && !exceptions.includes(col.dataIndex)
+        (col: any) => col.title && !exceptions.includes(col.dataIndex)
       )
       .map((col: any) => col.title);
 

@@ -94,13 +94,13 @@ export const Executors: FC = () => {
             <Tooltip label="Таҳрирлаш">
               <Icon
                 onClick={() => {
-                    console.log(record);
+                    
                     
                   reset({
                     full_name: record?.full_name,
                     username: record?.username,
                     password: record?.password,
-                    region: record?.id,
+                    region: "",
                   }),
                     setEditid(record?.id),
                     onOpen();
@@ -308,7 +308,8 @@ export const Executors: FC = () => {
               sx={inputStyle}
               fontSize={scssVariables.fonts.span}
               id="password"
-              type="text"
+              type="password"
+              autoComplete="new-password"
               {...register("password", { required: true })}
             />
             <FormErrorMessage color={"red.300"}>

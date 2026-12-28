@@ -14,20 +14,18 @@ import { FC } from "react";
 import { useDisclosure } from "@/@core/shared/hook/useDisclosure";
 import { DrawerLinks } from "./DrawerLinks";
 import Cookie from "js-cookie";
-import { useRouter } from "next/navigation";
 
 type Props = {};
 
 export const Header: FC<Props> = (props) => {
   const { isOpen, onClose, onOpen } = useDisclosure();
-  const router = useRouter();
 
   // EXIT
   const handleLogout = () => {
     localStorage.clear();
     Cookie.remove("access_token");
     Cookie.remove("role");
-    router.push("/signin");
+    window.location.assign("/signin"); // full load: drops the previous user's data
   };
 
   return (

@@ -18,7 +18,7 @@ import {
   statusList,
 } from "@/@core/pages/Callcenter/Leaverequest/model/helper";
 import AutocompleteSelect from "@/@core/shared/ui/Autocomplete";
-import InputMask from "react-input-mask";
+import InputMask from "@mona-health/react-input-mask";
 import { GlobalVars } from "@/@core/shared/vars";
 import Cookies from 'js-cookie';
 

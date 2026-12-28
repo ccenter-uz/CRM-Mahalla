@@ -78,9 +78,9 @@ export const Requests: FC = () => {
             )
           : GlobalVars.NullString,
     };
-    const res = await GET(query);
+    const res = await GET(query).catch(() => undefined);
 
-    res.status === 200 && setTotal(res?.data?.pagination?.totalItems);
+    res?.status === 200 && setTotal(res?.data?.pagination?.totalItems);
   };
 
   // get-all-data

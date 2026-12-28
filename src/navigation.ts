@@ -1,8 +1,5 @@
-import { createSharedPathnamesNavigation } from "next-intl/navigation";
-
-export const locales = ["ru", "uz"];
+import { createNavigation } from "next-intl/navigation";
+import { routing } from "./routing";
 
 export const { Link, redirect, usePathname, useRouter } =
-  createSharedPathnamesNavigation({
-    locales,
-  });
+  createNavigation(routing);

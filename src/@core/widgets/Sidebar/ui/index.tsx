@@ -88,12 +88,10 @@ export const Sidebar = () => {
           ? adminlinks.map((link, id) => (
             <SidebarLinkUI key={id} link={link as LinkI} pathname={pathname} locale={locale}/>
             ))
-          : role === "user" ? userlinks.map((link, id) => (
-            <SidebarLinkUI key={id} link={link as LinkI}  pathname={pathname} locale={locale}/>
+          : role
+          ? (role === "executor" ? executorlinks : userlinks).map((link, id) => (
+              <SidebarLinkUI key={id} link={link as LinkI} pathname={pathname} locale={locale}/>
             ))
-          : role === "executor" ? executorlinks.map((link, id) => (
-            <SidebarLinkUI key={id} link={link as LinkI}  pathname={pathname} locale={locale}/>
-          )) 
           : null}
       </Box>
     </Box>
