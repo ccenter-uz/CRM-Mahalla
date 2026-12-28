@@ -38,7 +38,7 @@ import { toast } from "react-toastify";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChangeEvent, useCallback, useEffect, useState } from "react";
 import AutocompleteSelect from "@/@core/shared/ui/Autocomplete";
-import ReactInputMask from "react-input-mask";
+import ReactInputMask from "@mona-health/react-input-mask";
 import Cookies from "js-cookie";
 import dayjs from "dayjs";
 import { GlobalVars } from "@/@core/shared/vars";
@@ -194,10 +194,9 @@ export const Leaverequest = () => {
   const handleCreate = async (values: any) => {
     setLoading(true);
     const data = await create({ ...values, IsDraf: "false" });
-    if (data?.status === 400 || data?.status === 500) return setLoading(false);
+    setLoading(false);
     data?.status === 201 &&
       (toast.success("Success", { position: "bottom-right" }),
-      setLoading(false),
       reset(),
       router.push("/callcenter/requests"));
   };
@@ -205,10 +204,9 @@ export const Leaverequest = () => {
   const handleCreateDraft = async (values: any) => {
     setLoading(true);
     const data = await createDraft({ ...values, IsDraf: "true" });
-    if (data?.status === 400 || data?.status === 500) return setLoading(false);
+    setLoading(false);
     data?.status === 201 &&
       (toast.success("Success", { position: "bottom-right" }),
-      setLoading(false),
       reset(),
       router.push("/callcenter/drafts"));
   };
@@ -219,10 +217,9 @@ export const Leaverequest = () => {
       { ...values, IsDraf: "false" },
       params.get("edit") as string
     );
-    if (data?.status === 400 || data?.status === 500) return setLoading(false);
+    setLoading(false);
     data?.status === 204 &&
       (toast.success("Success", { position: "bottom-right" }),
-      setLoading(false),
       reset(),
       router.push("/callcenter/requests"));
   };
@@ -233,10 +230,9 @@ export const Leaverequest = () => {
       { ...values, IsDraf: "true" },
       params.get("edit") as string
     );
-    if (data?.status === 400 || data?.status === 500) return setLoading(false);
+    setLoading(false);
     data?.status === 204 &&
       (toast.success("Success", { position: "bottom-right" }),
-      setLoading(false),
       reset(),
       router.push("/callcenter/drafts"));
   };
@@ -282,7 +278,7 @@ export const Leaverequest = () => {
   useEffect(() => {
     if (params.get("edit")) {
       getItemById(params.get("edit") || "").then((res) => {
-        setData(res?.data);
+        setData(res?.data ?? []);
         if (res?.data[0]?.application_type === "Бошқа масалалар")
           setDisableRequireds(false);
         res?.data?.map((item: any) => {

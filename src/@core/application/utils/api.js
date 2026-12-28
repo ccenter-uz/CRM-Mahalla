@@ -4,6 +4,7 @@ import { toast } from "react-toastify";
 
 export const api = axios.create({
   baseURL: "https://api.crmmu.ccenter.uz/api/v1",
+  timeout: 60000,
 });
 
 export const IMG_URL= "https://storage.googleapis.com/telecom2003"
@@ -11,6 +12,10 @@ export const IMG_URL= "https://storage.googleapis.com/telecom2003"
 // Interceptor for all api request
 api.interceptors.request.use(
   function (config) {
+    // ids from the address bar are put into paths: block "../", "?" and "#" (params go in `params`)
+    if (/\.\.|%2e|%2f|[?#\\]/i.test(config.url)) {
+      return Promise.reject(new Error("Invalid request path"));
+    }
     const token = Cookies.get("access_token");
     config.headers = {
       Authorization: `Bearer ${token}`,
@@ -32,6 +37,7 @@ api.interceptors.request.use(
 );
 
 // Interceptor for all api response
+// Always reject: a resolved error looks like data to the caller and crashes the page.
 api.interceptors.response.use(
   function (response) {
     return response;
@@ -48,42 +54,22 @@ api.interceptors.response.use(
           ],
         },
       };
-
-      return Promise.reject(error);
-    }
-    if (error.response.status === 403) {
-      return (
-        toast.warn(error.response.data.message, {
-          position: toast.POSITION.BOTTOM_RIGHT,
-          hideProgressBar: false,
-        }),
-        Cookies.remove("access_token"),
-        Cookies.remove("role"),
-        window.location.reload()
-      );
-    }
-    if (error.response.status === 400) {
-      return toast.warn(error.response.data.message, {
-        position: toast.POSITION.BOTTOM_RIGHT,
-        hideProgressBar: false,
-      });
-    }
-    if (error.response.status === 422) {
-      return toast.warn(error.response.data.message, {
-        position: toast.POSITION.BOTTOM_RIGHT,
-        hideProgressBar: false,
-      });
-    }
-    if (error.response.status === 401) {
-      return toast.error(error.response.data.message, {
-        position: toast.POSITION.BOTTOM_RIGHT,
-        hideProgressBar: false,
-      });
     }
 
-    return toast.error(error.response.data.message, {
-      position: toast.POSITION.BOTTOM_RIGHT,
+    const { status, data } = error.response;
+    const notify = status === 400 || status === 403 || status === 422 ? toast.warn : toast.error;
+    notify(data?.message || data?.errors?.[0]?.message || error.message, {
+      position: "bottom-right",
       hideProgressBar: false,
     });
+
+    // not on the sign-in page: a wrong password must not reload it
+    if ((status === 401 || status === 403) && !window.location.pathname.endsWith("/signin")) {
+      Cookies.remove("access_token");
+      Cookies.remove("role");
+      window.location.assign("/signin");
+    }
+
+    return Promise.reject(error);
   }
 );

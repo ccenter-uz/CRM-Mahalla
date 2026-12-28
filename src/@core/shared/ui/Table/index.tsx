@@ -39,7 +39,7 @@ dataSource=[
 
 const TableGen: FC<Props> = ({
   columns,
-  dataSource,
+  dataSource = [],
   border = false,
   RowBg,
   ColBg,

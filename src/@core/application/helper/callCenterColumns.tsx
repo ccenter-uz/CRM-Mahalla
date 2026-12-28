@@ -5,6 +5,10 @@ import { scssVariables } from "../utils/vars";
 import dayjs from "dayjs";
 import { GlobalVars } from "@/@core/shared/vars";
 import { IMG_URL } from "../utils/api";
+import Cookies from 'js-cookie';
+
+
+const role = Cookies.get("role")
 
 const checkStatusApp: { [key: string]: string } = {
   Янги: "#68D391",
@@ -20,7 +24,9 @@ export const callcenterColumns = [
     dataIndex: "index",
     width: 50,
     align: "center",
-  },
+  }, 
+  role !== "executor"
+  ? 
   {
     title: "",
     dataIndex: "change",
@@ -35,7 +41,9 @@ export const callcenterColumns = [
         </Tooltip>
       </Link>
     ),
-  },
+  }
+  : 
+  {},
   {
     title: "Жавоб хати",
     dataIndex: "response_file",
@@ -46,6 +54,7 @@ export const callcenterColumns = [
         <Text
           as="a"
           target="_blank"
+          rel="noopener noreferrer"
           href={`${IMG_URL}/${t}`}
           color={"blue.300"}
           cursor={"pointer"}
@@ -173,7 +182,7 @@ export const callcenterColumns = [
     render: (t: string) => {
       return (
         <Tooltip label={t}>
-          <Text>{t.length > 20 ? t.slice(0, 20) + "..." : t}</Text>
+          <Text>{t && t.length > 20 ? t.slice(0, 20) + "..." : t}</Text>
         </Tooltip>
       );
     },

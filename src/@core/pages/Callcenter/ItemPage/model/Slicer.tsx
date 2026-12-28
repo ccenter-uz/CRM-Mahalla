@@ -12,14 +12,17 @@ const useItemPageSlicer = create((set) => ({
     });
   },
   getData: async (id: string) => {
-    const res = await api.get(`/organization/one/${id}`);
+    set({ data: [], loading: true }); // never show (or upload to) the previous record
+    try {
+      const res = await api.get(`/organization/one/${id}`);
+      set({ data: res.data });
 
-    set({
-      data: res.data,
-    });
-    set({ loading: false });
-
-    return res.data;
+      return res.data;
+    } catch {
+      // the interceptor already shows the error
+    } finally {
+      set({ loading: false });
+    }
   },
 }));
 

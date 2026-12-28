@@ -6,7 +6,7 @@ import Pagination from "@/@core/shared/ui/Pagination";
 import { PaperContent } from "@/@core/shared/ui/PaperContent";
 import TableGen from "@/@core/shared/ui/Table";
 import { Box, Button, Flex, Image, Text } from "@chakra-ui/react";
-import { ChangeEvent, FC, useEffect } from "react";
+import { FC, useEffect } from "react";
 import { useGlobal } from "@/@core/application/store/global";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useRequest } from "../model/Slicer";
@@ -80,9 +80,9 @@ export const Drafts: FC = () => {
             )
           : GlobalVars.NullString,
     };
-    const res = await GET(query);
+    const res = await GET(query).catch(() => undefined);
 
-    res.status === 200 && setTotal(res?.data?.pagination?.totalItems);
+    res?.status === 200 && setTotal(res?.data?.pagination?.totalItems);
   };
 
   // get-all-data
@@ -185,21 +185,21 @@ export const Drafts: FC = () => {
   };
 
   // CHANGE
-  const handleChangeRazdel = async (e: ChangeEvent<HTMLSelectElement>) => {
-    if (e.target.value === GlobalVars.NullString) {
+  const handleChangeRazdel = async (e: { value: string }) => {
+    if (e?.value === GlobalVars.NullString) {
       await getPodrazdel();
     } else {
-      const data = await postChangeRazdel(e.target.value);
+      const data = await postChangeRazdel(e?.value);
 
       data?.status === 200 && setPodrazdel(data?.data.results);
     }
   };
 
-  const handleChangeRegion = async (e: ChangeEvent<HTMLSelectElement>) => {
-    if (e.target.value === GlobalVars.NullString) {
+  const handleChangeRegion = async (e: { value: string }) => {
+    if (e?.value === GlobalVars.NullString) {
       await getDistrict();
     } else {
-      const data = await getDistrictByRegionId(e.target.value);
+      const data = await getDistrictByRegionId(e?.value);
       data?.status === 200 &&
         setDistrict(
           data?.results.map((d: any, index: number) => ({

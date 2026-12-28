@@ -2,7 +2,14 @@ import { create } from "zustand";
 import { api } from "../utils/api";
 import { GlobalVars } from "@/@core/shared/vars";
 
-const useGlobalStore = create((set) => ({
+const useGlobalStore = create((set) => {
+  // the interceptor already shows the error; keep the old data and stop the spinner
+  const safe =
+    (fn: (...args: any[]) => Promise<void>) =>
+    (...args: any[]) =>
+      fn(...args).catch(() => set({ loading: false }));
+
+  return {
   role: null,
   setRole: (value: any) => set({ role: value }),
   razdel: [],
@@ -14,9 +21,9 @@ const useGlobalStore = create((set) => ({
   regions: [],
   district: [],
   setDistrict: (value: any) => set({ district: value }),
-  setOperators: (value: any) => set({ operators: value }),
-  setOrganizations: (value: any) => set({ organizations: value }),
-  getOrganizations: async (params: {
+  setOperators: (value: any) => set({ operators: value ?? [] }),
+  setOrganizations: (value: any) => set({ organizations: value ?? [] }),
+  getOrganizations: safe(async (params: {
     page: 1;
     pageSize: 100000;
     search: GlobalVars.NullString;
@@ -29,8 +36,8 @@ const useGlobalStore = create((set) => ({
         (item: any, index: number) => ({ ...item, index: index + 1 })
       ),
     });
-  },
-  getOperators: async (params: {
+  }),
+  getOperators: safe(async (params: {
     page: number;
     pageSize: number;
     search: string;
@@ -44,8 +51,8 @@ const useGlobalStore = create((set) => ({
         (item: any, index: number) => ({ ...item, index: index + 1 })
       ),
     });
-  },
-  getRazdel: async (
+  }),
+  getRazdel: safe(async (
     page = GlobalVars.FirstPage,
     pageSize = GlobalVars.All,
     search = GlobalVars.NullString
@@ -61,8 +68,8 @@ const useGlobalStore = create((set) => ({
       })),
     });
     set({ loading: false });
-  },
-  getPodrazdel: async (
+  }),
+  getPodrazdel: safe(async (
     page = GlobalVars.FirstPage,
     pageSize = GlobalVars.All
   ) => {
@@ -79,8 +86,8 @@ const useGlobalStore = create((set) => ({
       ),
     });
     set({ loading: false });
-  },
-  getRegions: async (
+  }),
+  getRegions: safe(async (
     page = GlobalVars.FirstPage,
     pageSize = GlobalVars.All,
     search = GlobalVars.NullString
@@ -91,8 +98,8 @@ const useGlobalStore = create((set) => ({
     });
     set({ regions: fethingRegions.data?.results });
     set({ loading: false });
-  },
-  getDistrictByRegionId: async (
+  }),
+  getDistrictByRegionId: safe(async (
     id: string,
     page = GlobalVars.FirstPage,
     pageSize = GlobalVars.All
@@ -110,8 +117,8 @@ const useGlobalStore = create((set) => ({
       ),
     });
     set({ loading: false });
-  },
-  getDistrict: async (
+  }),
+  getDistrict: safe(async (
     page = GlobalVars.FirstPage,
     pageSize = GlobalVars.All
   ) => {
@@ -127,8 +134,9 @@ const useGlobalStore = create((set) => ({
       ),
     });
     set({ loading: false });
-  },
-}));
+  }),
+  };
+});
 
 export const useGlobal = () => {
   const razdel = useGlobalStore((state: any) => state.razdel);

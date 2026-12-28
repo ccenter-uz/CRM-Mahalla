@@ -1,5 +1,5 @@
-import { adminlinks, userlinks } from "@/@core/application/helper/links";
-import { useGlobal } from "@/@core/application/store/global";
+import { adminlinks, userlinks, executorlinks } from "@/@core/application/helper/links";
+import Cookies from "js-cookie";
 import { scssVariables } from "@/@core/application/utils/vars";
 import { useLang } from "@/@core/shared/hook/useLang";
 import { DrawerUI } from "@/@core/shared/ui/Drawer";
@@ -25,7 +25,7 @@ export const DrawerLinks: FC<Props> = (props) => {
   const { isOpen, onClose } = props;
   const { locale } = useLang();
   const pathname = usePathname();
-  const { role } = useGlobal();
+  const role = Cookies.get("role"); // the store is empty after a page reload
 
   return (
     <DrawerUI isOpen={isOpen} onClose={onClose} title="LINKS">
@@ -100,7 +100,7 @@ export const DrawerLinks: FC<Props> = (props) => {
                 </AccordionItem>
               </Accordion>
             ))
-          : userlinks.map((link) => (
+          : (role === "executor" ? executorlinks : userlinks).map((link) => (
               <Accordion key={link.id} allowToggle>
                 <AccordionItem border={"none"}>
                   <AccordionButton
